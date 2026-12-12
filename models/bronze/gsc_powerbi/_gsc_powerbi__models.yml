@@ -1,45 +1,48 @@
 version: 2
 
+# Bronze layer: 1:1 views over oracle.GSC_POWERBI, no transformations.
+# Ownership metadata is inherited from dbt_project.yml (+meta).
+
 models:
   - name: brz_gsc_powerbi__d_e2e_bom_items
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_BOM_ITEMS"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_E2E_BOM_ITEMS (no transformations)."
   - name: brz_gsc_powerbi__d_e2e_dmnd_cntry
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_DMND_CNTRY"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_E2E_DMND_CNTRY (no transformations)."
   - name: brz_gsc_powerbi__d_e2e_dmnd_items
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_DMND_ITEMS"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_E2E_DMND_ITEMS (no transformations)."
   - name: brz_gsc_powerbi__d_e2e_products
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_Products"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_E2E_Products (no transformations)."
   - name: brz_gsc_powerbi__d_e2e_raw_marial
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_RAW_MArial"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_E2E_RAW_MArial (no transformations)."
   - name: brz_gsc_powerbi__d_e2e_splr
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_SPLR"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_E2E_SPLR (no transformations)."
   - name: brz_gsc_powerbi__d_suplier
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_SUPLIER"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.D_SUPLIER (no transformations)."
   - name: brz_gsc_powerbi__f_e2e_bom
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_BOM"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.F_E2E_BOM (no transformations)."
   - name: brz_gsc_powerbi__f_e2e_bom_demand
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_BOM_DEMAND"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.F_E2E_BOM_DEMAND (no transformations)."
   - name: brz_gsc_powerbi__f_e2e_bom_explosion
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_BOM_EXPLOSION"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.F_E2E_BOM_EXPLOSION (no transformations)."
   - name: brz_gsc_powerbi__f_e2e_demand
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_DEMAND"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.F_E2E_DEMAND (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_d_ctrl_tower_items
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_CTRL_TOWER_ITEMS"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_D_CTRL_TOWER_ITEMS (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_d_ctrl_tower_site
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_CTRL_TOWER_SITE"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_D_CTRL_TOWER_SITE (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_d_e2e_bom_items
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_BOM_ITEMS"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_D_E2E_BOM_ITEMS (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_d_e2e_dmnd_cntry
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_DMND_CNTRY"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_D_E2E_DMND_CNTRY (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_d_e2e_dmnd_items
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_DMND_ITEMS"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_D_E2E_DMND_ITEMS (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_d_e2e_splr
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_SPLR"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_D_E2E_SPLR (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_f_ctrl_tower_planning
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_CTRL_TOWER_PLANNING"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_F_CTRL_TOWER_PLANNING (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_f_e2e_bom_demand
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_E2E_BOM_DEMAND"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_F_E2E_BOM_DEMAND (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_f_e2e_bom_explosion
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_E2E_BOM_EXPLOSION"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_F_E2E_BOM_EXPLOSION (no transformations)."
   - name: brz_gsc_powerbi__gsc_rr_f_e2e_demand
-    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_E2E_DEMAND"
+    description: "Bronze: 1:1 view of oracle.GSC_POWERBI.GSC_RR_F_E2E_DEMAND (no transformations)."
