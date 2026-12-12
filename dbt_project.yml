@@ -12,7 +12,7 @@ target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
 vars:
-  dremio_branch: main                    # gałąź Nessie, z której czytają widoki publikowane w space dev 2
+  dremio_branch: main                    # gałąź Nessie, z której czytają widoki publikowane w space dev 2 + new change
   dremio_versioned_sources: ["nessie"]
 
 models:
