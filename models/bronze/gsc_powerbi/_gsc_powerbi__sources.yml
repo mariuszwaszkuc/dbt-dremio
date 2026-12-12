@@ -1,0 +1,33 @@
+version: 2
+
+sources:
+  - name: gsc_powerbi
+    description: "Oracle, schemat GSC_POWERBI (dane Power BI / GSC E2E), widoczny w Dremio jako oracle.GSC_POWERBI"
+    database: oracle
+    schema: GSC_POWERBI
+    quoting:
+      database: true
+      schema: true
+      identifier: true
+    tables:
+      - name: D_E2E_BOM_ITEMS
+      - name: D_E2E_DMND_CNTRY
+      - name: D_E2E_DMND_ITEMS
+      - name: D_E2E_Products
+      - name: D_E2E_RAW_MArial
+      - name: D_E2E_SPLR
+      - name: D_SUPLIER
+      - name: F_E2E_BOM
+      - name: F_E2E_BOM_DEMAND
+      - name: F_E2E_BOM_EXPLOSION
+      - name: F_E2E_DEMAND
+      - name: GSC_RR_D_CTRL_TOWER_ITEMS
+      - name: GSC_RR_D_CTRL_TOWER_SITE
+      - name: GSC_RR_D_E2E_BOM_ITEMS
+      - name: GSC_RR_D_E2E_DMND_CNTRY
+      - name: GSC_RR_D_E2E_DMND_ITEMS
+      - name: GSC_RR_D_E2E_SPLR
+      - name: GSC_RR_F_CTRL_TOWER_PLANNING
+      - name: GSC_RR_F_E2E_BOM_DEMAND
+      - name: GSC_RR_F_E2E_BOM_EXPLOSION
+      - name: GSC_RR_F_E2E_DEMAND

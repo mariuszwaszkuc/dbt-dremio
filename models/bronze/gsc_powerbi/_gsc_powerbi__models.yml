@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: brz_gsc_powerbi__d_e2e_bom_items
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_BOM_ITEMS"
+  - name: brz_gsc_powerbi__d_e2e_dmnd_cntry
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_DMND_CNTRY"
+  - name: brz_gsc_powerbi__d_e2e_dmnd_items
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_DMND_ITEMS"
+  - name: brz_gsc_powerbi__d_e2e_products
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_Products"
+  - name: brz_gsc_powerbi__d_e2e_raw_marial
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_RAW_MArial"
+  - name: brz_gsc_powerbi__d_e2e_splr
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_E2E_SPLR"
+  - name: brz_gsc_powerbi__d_suplier
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.D_SUPLIER"
+  - name: brz_gsc_powerbi__f_e2e_bom
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_BOM"
+  - name: brz_gsc_powerbi__f_e2e_bom_demand
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_BOM_DEMAND"
+  - name: brz_gsc_powerbi__f_e2e_bom_explosion
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_BOM_EXPLOSION"
+  - name: brz_gsc_powerbi__f_e2e_demand
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.F_E2E_DEMAND"
+  - name: brz_gsc_powerbi__gsc_rr_d_ctrl_tower_items
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_CTRL_TOWER_ITEMS"
+  - name: brz_gsc_powerbi__gsc_rr_d_ctrl_tower_site
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_CTRL_TOWER_SITE"
+  - name: brz_gsc_powerbi__gsc_rr_d_e2e_bom_items
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_BOM_ITEMS"
+  - name: brz_gsc_powerbi__gsc_rr_d_e2e_dmnd_cntry
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_DMND_CNTRY"
+  - name: brz_gsc_powerbi__gsc_rr_d_e2e_dmnd_items
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_DMND_ITEMS"
+  - name: brz_gsc_powerbi__gsc_rr_d_e2e_splr
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_D_E2E_SPLR"
+  - name: brz_gsc_powerbi__gsc_rr_f_ctrl_tower_planning
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_CTRL_TOWER_PLANNING"
+  - name: brz_gsc_powerbi__gsc_rr_f_e2e_bom_demand
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_E2E_BOM_DEMAND"
+  - name: brz_gsc_powerbi__gsc_rr_f_e2e_bom_explosion
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_E2E_BOM_EXPLOSION"
+  - name: brz_gsc_powerbi__gsc_rr_f_e2e_demand
+    description: "Bronze: kopia 1:1 tabeli oracle.GSC_POWERBI.GSC_RR_F_E2E_DEMAND"

@@ -1,0 +1,17 @@
+demo:
+  target: dev
+  outputs:
+    dev:
+      type: dremio
+      software_host: "{{ env_var('DREMIO_HOST', 'dremio') }}"
+      port: 9047
+      use_ssl: false
+      user: "{{ env_var('DREMIO_USER') }}"
+      password: "{{ env_var('DREMIO_PASSWORD') }}"
+      # widoki (materialized='view') -> space demo
+      dremio_space: demo
+      dremio_space_folder: no_schema
+      # tabele (materialized='table') -> nessie.demo
+      object_storage_source: nessie
+      object_storage_path: demo
+      threads: 4

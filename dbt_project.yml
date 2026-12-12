@@ -1,0 +1,32 @@
+name: demo
+version: "1.0.0"
+config-version: 2
+profile: demo
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  dremio_branch: main                    # gałąź Nessie, z której czytają widoki publikowane w space
+  dremio_versioned_sources: ["nessie"]
+
+models:
+  demo:
+    # każdy model widoczny w space "demo" w folderze takim jak w dbt (macros/publish_to_space.sql)
+    +post-hook: "{{ publish_to_space() }}"
+    # warstwa bronze: widoki 1:1 na źródłach, space "demo", folder "bronze.<źródło>" (np. demo.bronze.gsc_powerbi)
+    bronze:
+      +materialized: view
+    # widoki w Dremio: space "demo", folder "staging"
+    staging:
+      +materialized: view
+      +schema: staging
+    # tabele Iceberg zapisywane przez Dremio do: nessie.demo
+    marts:
+      +materialized: table
+      +twin_strategy: allow
