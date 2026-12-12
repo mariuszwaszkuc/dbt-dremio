@@ -1,0 +1,36 @@
+-- Popyt zależny na komponenty: każdy wiersz popytu na wyrób rozbity przez BOM
+-- (component_demand_qty = root_demand_qty * extended_quantity_per).
+-- Źródło kanoniczne: F_E2E_BOM_DEMAND (GSC_RR_F_E2E_BOM_DEMAND to identyczna kopia).
+select
+    F_E2E_DEMAND_KEY                                    as demand_key,
+    ROOT_ITEM_SITE_KEY                                  as root_item_site_key,
+    PARENT_ITEM_SITE_KEY                                as parent_item_site_key,
+    CHILD_ITEM_SITE_KEY                                 as child_item_site_key,
+    cast(PUB_PERIOD_DT as date)                         as publication_period_dt,
+    cast(DMND_YEAR as integer)                          as demand_year,
+    CNTRY_CD                                            as country_cd,
+    ROOT_ITEM_CD                                        as root_item_cd,
+    PARENT_ITEM_CD                                      as parent_item_cd,
+    CHILD_ITEM_CD                                       as child_item_cd,
+    PARENT_SITE                                         as parent_site_cd,
+    SITE                                                as site_cd,
+    SITE_CNTRY_CD                                       as site_country_cd,
+    length(PART) - length(replace(PART, '.', ''))       as bom_level,
+    case HAS_CHILD when 'Y' then true when 'N' then false end          as has_child,
+    case IS_CMRCL_DMND when 'Y' then true when 'N' then false end      as is_commercial_demand,
+    case GEM_MKT when 'Y' then true when 'N' then false end            as is_emerging_market,
+    nullif(trim(ITEM_EXCLN_RSN), '-')                   as item_exclusion_reason,
+    nullif(trim(ITEM_CNTRY_EXCLN_RSN), '-')             as item_country_exclusion_reason,
+    coalesce(CRITICAL_PATH = 'Yes', false)              as is_critical_path,
+    coalesce(IS_PRIMARY = 'Yes', false)                 as is_primary,
+    PRODUCT_TYPE                                        as procurement_type,
+    BOM_PRODUCT_TYPE                                    as bom_product_type,
+    RR_DB_SRC                                           as source_system_cd,
+    RR_UOM                                              as rr_uom_cd,
+    cast(ROOT_SALES_FCST_QTY as double)                 as root_demand_qty,
+    cast(QUANTITY_PER as double)                        as quantity_per,
+    cast(EXTENDED_QUANTITY_PER as double)               as extended_quantity_per,
+    cast(BOM_DMND_QTY as double)                        as component_demand_qty,
+    cast(AVG_PURCHASE_PRICE_USD as double)              as avg_purchase_price_usd,
+    cast(BOM_DMND_QTY * AVG_PURCHASE_PRICE_USD as double)  as component_spend_usd
+from {{ ref('brz_gsc_powerbi__f_e2e_bom_demand') }}

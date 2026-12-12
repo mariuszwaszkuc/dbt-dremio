@@ -2,32 +2,91 @@ version: 2
 
 sources:
   - name: gsc_powerbi
-    description: "Oracle, schemat GSC_POWERBI (dane Power BI / GSC E2E), widoczny w Dremio jako oracle.GSC_POWERBI"
+    description: >
+      Oracle schema GSC_POWERBI - Global Supply Chain (GSC) end-to-end (E2E) reporting data originally
+      built for Power BI: finished-good demand, BOM explosion, dependent component demand, item, country
+      and supplier master data. Exposed in Dremio as oracle.GSC_POWERBI.
+      Tables prefixed GSC_RR_ (resilience review) and a few others are row-for-row copies of the
+      D_/F_E2E_ tables - see meta.duplicate_of on each table.
     database: oracle
     schema: GSC_POWERBI
+    config:
+      meta:
+        source_system: "Oracle database, schema GSC_POWERBI"
+        access_path: "Dremio source 'oracle'"
+        data_domain: supply_chain
+        data_product: gsc_e2e
+        business_owner: "TBD - Global Supply Chain, E2E Planning lead"
+        data_steward: "TBD - GSC master data steward"
+        technical_owner: "TBD - Data Engineering team"
+        source_system_owner: "TBD - Oracle GSC_POWERBI application / DBA team"
+        classification: internal
+        contains_pii: false
+        load_frequency: "TBD - upstream Oracle refresh schedule"
     quoting:
       database: true
       schema: true
       identifier: true
     tables:
       - name: D_E2E_BOM_ITEMS
+        description: "Component (BOM item) master: raw materials, WIP and spare parts with product hierarchy. Canonical."
       - name: D_E2E_DMND_CNTRY
+        description: "Demand country master with commercial geography (cluster, region, area). Canonical."
       - name: D_E2E_DMND_ITEMS
+        description: "Finished-good (demand item) master with product and business hierarchy. Canonical."
       - name: D_E2E_Products
+        description: "Finished-good product master."
+        config:
+          meta: {duplicate_of: D_E2E_DMND_ITEMS}
       - name: D_E2E_RAW_MArial
+        description: "Raw material master."
+        config:
+          meta: {duplicate_of: D_E2E_BOM_ITEMS}
       - name: D_E2E_SPLR
+        description: "Approved suppliers per component and site (delimited supplier lists). Canonical."
       - name: D_SUPLIER
+        description: "Supplier master (not used by the E2E silver/gold models)."
       - name: F_E2E_BOM
+        description: "Bill of materials."
+        config:
+          meta: {duplicate_of: F_E2E_BOM_EXPLOSION}
       - name: F_E2E_BOM_DEMAND
+        description: "Dependent component demand: finished-good demand exploded through the BOM. Canonical."
       - name: F_E2E_BOM_EXPLOSION
+        description: "Exploded BOM: finished good -> parent -> component per site, with quantities and costs. Canonical."
       - name: F_E2E_DEMAND
+        description: "Finished-good demand (forecast and orders) by country, publication period and demand year. Canonical."
       - name: GSC_RR_D_CTRL_TOWER_ITEMS
+        description: "Control-tower item master (resilience review; not used by the E2E models)."
       - name: GSC_RR_D_CTRL_TOWER_SITE
+        description: "Control-tower site master (resilience review; not used by the E2E models)."
       - name: GSC_RR_D_E2E_BOM_ITEMS
+        description: "Resilience-review copy of the component master."
+        config:
+          meta: {duplicate_of: D_E2E_BOM_ITEMS}
       - name: GSC_RR_D_E2E_DMND_CNTRY
+        description: "Resilience-review copy of the demand country master."
+        config:
+          meta: {duplicate_of: D_E2E_DMND_CNTRY}
       - name: GSC_RR_D_E2E_DMND_ITEMS
+        description: "Resilience-review copy of the finished-good master."
+        config:
+          meta: {duplicate_of: D_E2E_DMND_ITEMS}
       - name: GSC_RR_D_E2E_SPLR
+        description: "Resilience-review copy of the component-site supplier list."
+        config:
+          meta: {duplicate_of: D_E2E_SPLR}
       - name: GSC_RR_F_CTRL_TOWER_PLANNING
+        description: "Control-tower planning fact (resilience review; not used by the E2E models)."
       - name: GSC_RR_F_E2E_BOM_DEMAND
+        description: "Resilience-review copy of dependent component demand."
+        config:
+          meta: {duplicate_of: F_E2E_BOM_DEMAND}
       - name: GSC_RR_F_E2E_BOM_EXPLOSION
+        description: "Resilience-review copy of the exploded BOM."
+        config:
+          meta: {duplicate_of: F_E2E_BOM_EXPLOSION}
       - name: GSC_RR_F_E2E_DEMAND
+        description: "Resilience-review copy of finished-good demand."
+        config:
+          meta: {duplicate_of: F_E2E_DEMAND}

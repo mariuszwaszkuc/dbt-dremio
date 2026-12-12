@@ -1,0 +1,450 @@
+version: 2
+
+# Silver layer - GSC E2E supply chain.
+# One canonical bronze table per entity; the GSC_RR_* tables, F_E2E_BOM, D_E2E_Products and
+# D_E2E_RAW_MArial are row-for-row identical copies and are deliberately not used.
+# Standard cleansing: snake_case names, Y/N and Yes/null flags -> boolean, '-' -> null,
+# typed dates/years/measures, derived value columns (sales value, cost, spend).
+# Ownership defaults (business_owner, data_steward, technical_owner, classification...) are set
+# in dbt_project.yml (+meta) and inherited by every model below.
+
+models:
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__fg_items
+    description: >
+      Finished goods (FG) master data: the sellable products for which demand is planned.
+      One row per finished-good item code, with product hierarchy (levels 2-7), global business
+      hierarchy (GBU / SBU / division) and the producing plant.
+    config:
+      meta:
+        entity: finished_good_item
+        grain: "one row per item_cd"
+        primary_key: item_cd
+        canonical_source: "GSC_POWERBI.D_E2E_DMND_ITEMS"
+        duplicate_sources_ignored: ["D_E2E_Products", "GSC_RR_D_E2E_DMND_ITEMS"]
+    columns:
+      - name: item_cd
+        description: "Finished-good item (material) code. Primary key."
+        data_tests: [unique, not_null]
+      - name: item_descr
+        description: "Item description, trimmed."
+      - name: uom_cd
+        description: "Base (inventory) unit of measure, e.g. EA."
+      - name: material_class_cd
+        description: "Material class level 1; always FG (finished good) in this table."
+      - name: plant_cd
+        description: "Code of the plant that produces the item, e.g. 4001 = Halle. Joins to dim_e2e_site.plant_cd."
+      - name: plant_name
+        description: "Name of the producing plant / operations planning area, e.g. Halle, Skaneateles."
+      - name: operating_group_name
+        description: "Operating group (manufacturing organisation) responsible for the item."
+      - name: data_owner_cd
+        description: "Corporate data owner code - business unit that owns the item record (e.g. MED, HST)."
+      - name: source_supplier_cd
+        description: "Internal source of supply for the finished good (producing plant as supplier, e.g. PLANT-4001)."
+      - name: source_supplier_name
+        description: "Name of the internal source of supply."
+      - name: prod_hier_lvl2_cd
+        description: "Product hierarchy level 2 code (most granular product family)."
+      - name: prod_hier_lvl2_descr
+        description: "Product hierarchy level 2 description."
+      - name: prod_hier_lvl3_cd
+        description: "Product hierarchy level 3 code."
+      - name: prod_hier_lvl3_descr
+        description: "Product hierarchy level 3 description."
+      - name: prod_hier_lvl4_cd
+        description: "Product hierarchy level 4 code."
+      - name: prod_hier_lvl4_descr
+        description: "Product hierarchy level 4 description."
+      - name: prod_hier_lvl5_cd
+        description: "Product hierarchy level 5 code."
+      - name: prod_hier_lvl5_descr
+        description: "Product hierarchy level 5 description."
+      - name: prod_hier_lvl6_cd
+        description: "Product hierarchy level 6 code."
+      - name: prod_hier_lvl6_descr
+        description: "Product hierarchy level 6 description."
+      - name: prod_hier_lvl7_cd
+        description: "Product hierarchy level 7 code (top level)."
+      - name: prod_hier_lvl7_descr
+        description: "Product hierarchy level 7 description."
+      - name: global_gbu_descr
+        description: "Global Business Unit."
+      - name: global_sbu_descr
+        description: "Strategic Business Unit."
+      - name: global_sub_sbu_descr
+        description: "Sub-Strategic Business Unit."
+      - name: global_division_descr
+        description: "Global division."
+
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__components
+    description: >
+      BOM component master data: raw materials (RM), work-in-progress / semi-finished items (WI)
+      and spare parts (SP) consumed in finished-good bills of material. One row per component item code.
+    config:
+      meta:
+        entity: component_item
+        grain: "one row per item_cd"
+        primary_key: item_cd
+        canonical_source: "GSC_POWERBI.D_E2E_BOM_ITEMS"
+        duplicate_sources_ignored: ["D_E2E_RAW_MArial", "GSC_RR_D_E2E_BOM_ITEMS"]
+    columns:
+      - name: item_cd
+        description: "Component item (material) code. Primary key."
+        data_tests: [unique, not_null]
+      - name: item_descr
+        description: "Original item description, trimmed."
+      - name: clean_item_descr
+        description: "Cleansed item description (noise and special characters removed upstream)."
+      - name: standard_item_descr
+        description: "Standardised item description used for cross-site comparison."
+      - name: group_item_descr
+        description: "Item group description (commodity-like grouping)."
+      - name: uom_cd
+        description: "Base (inventory) unit of measure."
+      - name: material_class_cd
+        description: "Material class level 1: RM = raw material, WI = work in progress, SP = spare part."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['RM', 'WI', 'SP']
+      - name: operating_group_cd
+        description: "Operating group code; PROC (procurement) for purchased components."
+      - name: operating_group_name
+        description: "Operating group name."
+      - name: planning_area_name
+        description: "Planning area responsible for the component, e.g. GLOBAL SUPPLY BASE."
+      - name: data_owner_cd
+        description: "Corporate data owner code - business unit that owns the item record."
+      - name: primary_supplier_cd
+        description: "Primary (preferred) supplier code on the item master."
+      - name: primary_supplier_name
+        description: "Primary (preferred) supplier name on the item master."
+      - name: prod_hier_lvl2_cd
+        description: "Product hierarchy level 2 code."
+      - name: prod_hier_lvl2_descr
+        description: "Product hierarchy level 2 description."
+      - name: prod_hier_lvl3_cd
+        description: "Product hierarchy level 3 code."
+      - name: prod_hier_lvl3_descr
+        description: "Product hierarchy level 3 description."
+      - name: prod_hier_lvl4_cd
+        description: "Product hierarchy level 4 code."
+      - name: prod_hier_lvl4_descr
+        description: "Product hierarchy level 4 description."
+      - name: prod_hier_lvl5_cd
+        description: "Product hierarchy level 5 code."
+      - name: prod_hier_lvl5_descr
+        description: "Product hierarchy level 5 description."
+      - name: prod_hier_lvl6_cd
+        description: "Product hierarchy level 6 code."
+      - name: prod_hier_lvl6_descr
+        description: "Product hierarchy level 6 description."
+      - name: prod_hier_lvl7_cd
+        description: "Product hierarchy level 7 code (top level)."
+      - name: prod_hier_lvl7_descr
+        description: "Product hierarchy level 7 description."
+      - name: global_gbu_descr
+        description: "Global Business Unit."
+      - name: global_sbu_descr
+        description: "Strategic Business Unit."
+      - name: global_sub_sbu_descr
+        description: "Sub-Strategic Business Unit."
+      - name: global_division_descr
+        description: "Global division."
+
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__countries
+    description: >
+      Demand (customer market) countries with their commercial geography:
+      country -> cluster -> region -> area.
+    config:
+      meta:
+        entity: country
+        grain: "one row per country_cd"
+        primary_key: country_cd
+        canonical_source: "GSC_POWERBI.D_E2E_DMND_CNTRY"
+        duplicate_sources_ignored: ["GSC_RR_D_E2E_DMND_CNTRY"]
+    columns:
+      - name: country_cd
+        description: "ISO 3166-1 alpha-2 country code. Primary key."
+        data_tests: [unique, not_null]
+      - name: country_name
+        description: "Country name."
+      - name: cluster_cd
+        description: "Commercial cluster code (geography level 3), e.g. NAMER_US."
+      - name: cluster_name
+        description: "Commercial cluster name."
+      - name: region_cd
+        description: "Region code (geography level 4), e.g. NAMER, LATAM."
+      - name: region_name
+        description: "Region name."
+      - name: area_cd
+        description: "Area code (geography level 5, top), e.g. AMER."
+      - name: area_name
+        description: "Area name."
+
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__component_suppliers
+    description: >
+      Approved suppliers of a component at a given manufacturing site. Supplier lists are kept
+      as the delimited text delivered by the source ("; " separated); supplier_count and
+      is_single_source are derived from them.
+    config:
+      meta:
+        entity: component_site_supplier
+        grain: "one row per component item x site (item_site_key)"
+        primary_key: item_site_key
+        canonical_source: "GSC_POWERBI.D_E2E_SPLR"
+        duplicate_sources_ignored: ["GSC_RR_D_E2E_SPLR"]
+    columns:
+      - name: item_site_key
+        description: "Business key '<item_cd>|<site_cd>'. Primary key."
+        data_tests: [unique, not_null]
+      - name: item_cd
+        description: "Component item code."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_e2e__components')
+                field: item_cd
+      - name: site_cd
+        description: "Manufacturing site code, e.g. DE_P_HALLE."
+      - name: rr_type
+        description: "Resilience-review data source / business type of the record (e.g. HST)."
+      - name: supplier_cd_list
+        description: "'; '-separated list of supplier codes approved for the component at the site."
+      - name: supplier_name_list
+        description: "'; '-separated list of supplier names, in the same order as supplier_cd_list."
+      - name: supplier_city_list
+        description: "'; '-separated list of supplier cities, in the same order as supplier_cd_list."
+      - name: supplier_country_list
+        description: "'; '-separated list of supplier country codes, in the same order as supplier_cd_list."
+      - name: supplier_standard_name
+        description: "Harmonised parent supplier name (supplier group), e.g. TEXAS INSTRUMENTS."
+      - name: supplier_count
+        description: "Number of suppliers in supplier_cd_list."
+      - name: is_single_source
+        description: "True when the component has exactly one supplier at the site (supply risk indicator)."
+
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__demand
+    description: >
+      Independent demand for finished goods by country, plan publication period and demand year.
+      Contains two measures: forecast (statistical/consensus forecast) and order (actual sales orders).
+    config:
+      meta:
+        entity: finished_good_demand
+        grain: "one row per demand_key (item x country x publication period x demand year x measure)"
+        primary_key: demand_key
+        canonical_source: "GSC_POWERBI.F_E2E_DEMAND"
+        duplicate_sources_ignored: ["GSC_RR_F_E2E_DEMAND"]
+    columns:
+      - name: demand_key
+        description: "Source surrogate key of the demand record (e.g. DEM-10001). Primary key."
+        data_tests: [unique, not_null]
+      - name: item_cd
+        description: "Finished-good item code."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_e2e__fg_items')
+                field: item_cd
+      - name: country_cd
+        description: "Demand (customer market) country code."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_e2e__countries')
+                field: country_cd
+      - name: publication_period_dt
+        description: "Plan publication period (snapshot month) the demand belongs to."
+        data_tests: [not_null]
+      - name: demand_year
+        description: "Calendar year the demand is for."
+      - name: measure
+        description: "Demand measure: forecast or order."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['forecast', 'order']
+      - name: is_commercial_demand
+        description: "True for commercial (sellable) demand; false for non-commercial demand such as samples or internal use."
+      - name: is_emerging_market
+        description: "True when the country is flagged as an emerging (GEM) market."
+      - name: item_exclusion_reason
+        description: "Reason the item is excluded from the E2E analysis; null when not excluded."
+      - name: item_country_exclusion_reason
+        description: "Reason the item/country combination is excluded (e.g. CONTRACT VOLUMES); null when not excluded."
+      - name: data_owner_cd
+        description: "Corporate data owner code - business unit that owns the demand record (e.g. MED, HST)."
+      - name: quantity
+        description: "Demand quantity in base UoM: forecast_qty for forecast rows, order_qty for order rows."
+      - name: forecast_qty
+        description: "Final forecast quantity (0 on order rows)."
+      - name: order_qty
+        description: "Sales order quantity (0 on forecast rows)."
+      - name: shipped_qty
+        description: "Quantity already shipped against the orders."
+      - name: avg_sales_price_usd
+        description: "Average selling price per unit, USD."
+      - name: sales_value_usd
+        description: "Derived: quantity * avg_sales_price_usd."
+
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__bom
+    description: >
+      Exploded bill of materials: finished good (root) -> parent -> component (child) at a site,
+      with usage quantities and unit costs. Independent of demand.
+    config:
+      meta:
+        entity: bom_line
+        grain: "one row per root x parent x child item-site key"
+        canonical_source: "GSC_POWERBI.F_E2E_BOM_EXPLOSION"
+        duplicate_sources_ignored: ["F_E2E_BOM", "GSC_RR_F_E2E_BOM_EXPLOSION"]
+    columns:
+      - name: root_item_site_key
+        description: "Finished good at its producing site, '<item_cd>|<site_cd>'."
+      - name: parent_item_site_key
+        description: "Direct parent in the BOM, '<item_cd>|<site_cd>'."
+      - name: child_item_site_key
+        description: "Component, '<item_cd>|<plant_cd>' (note: uses the numeric plant code)."
+      - name: root_item_cd
+        description: "Finished-good (top-level) item code."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_e2e__fg_items')
+                field: item_cd
+      - name: parent_item_cd
+        description: "Parent item code."
+      - name: child_item_cd
+        description: "Component item code."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('slv_e2e__components')
+                field: item_cd
+      - name: parent_site_cd
+        description: "Site where the parent is produced."
+      - name: site_cd
+        description: "Site where the component is consumed / sourced."
+      - name: plant_cd
+        description: "Numeric plant code of site_cd, parsed from child_item_site_key."
+      - name: bom_level
+        description: "Depth in the BOM tree (1 = direct component of the finished good); derived from the indentation dots in PART."
+      - name: has_child
+        description: "True when the component itself has a sub-BOM."
+      - name: is_critical_path
+        description: "True when the component is on the supply critical path (longest lead time)."
+      - name: is_primary
+        description: "True for the primary (not alternate) BOM line."
+      - name: procurement_type
+        description: "Make (produced in-house) or Buy (purchased)."
+      - name: bom_product_type
+        description: "BOM type, e.g. Normal."
+      - name: source_system_cd
+        description: "ERP / planning source system of the BOM (e.g. BAX, HST)."
+      - name: parent_uom_cd
+        description: "Parent base unit of measure."
+      - name: child_uom_cd
+        description: "Component base unit of measure."
+      - name: parent_purchase_uom_cd
+        description: "Parent purchasing unit of measure."
+      - name: child_purchase_uom_cd
+        description: "Component purchasing unit of measure."
+      - name: rr_uom_cd
+        description: "Unit of measure used in resilience reporting (EA, KG, GM, L, MR...)."
+      - name: quantity_per
+        description: "Component quantity per one unit of the parent."
+      - name: extended_quantity_per
+        description: "Component quantity per one unit of the finished good (multiplied through all BOM levels)."
+      - name: effective_unit_cost
+        description: "Effective (actual) unit cost of the component."
+      - name: standard_unit_cost
+        description: "Standard unit cost of the component."
+      - name: extended_cost
+        description: "Derived: extended_quantity_per * effective_unit_cost = component cost per finished-good unit."
+
+  # --------------------------------------------------------------------------------------------
+  - name: slv_e2e__bom_demand
+    description: >
+      Dependent demand for components: every finished-good demand record exploded through the BOM.
+      component_demand_qty = root_demand_qty * extended_quantity_per.
+    config:
+      meta:
+        entity: component_dependent_demand
+        grain: "one row per demand_key x root x parent x child item-site key"
+        canonical_source: "GSC_POWERBI.F_E2E_BOM_DEMAND"
+        duplicate_sources_ignored: ["GSC_RR_F_E2E_BOM_DEMAND"]
+    columns:
+      - name: demand_key
+        description: "Finished-good demand record the component demand is derived from."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('slv_e2e__demand')
+                field: demand_key
+      - name: root_item_site_key
+        description: "Finished good at its producing site, '<item_cd>|<site_cd>'."
+      - name: parent_item_site_key
+        description: "Direct parent in the BOM, '<item_cd>|<site_cd>'."
+      - name: child_item_site_key
+        description: "Component, '<item_cd>|<plant_cd>'."
+      - name: publication_period_dt
+        description: "Plan publication period (snapshot month)."
+      - name: demand_year
+        description: "Calendar year the demand is for."
+      - name: country_cd
+        description: "Demand country of the finished good."
+      - name: root_item_cd
+        description: "Finished-good item code."
+      - name: parent_item_cd
+        description: "Parent item code."
+      - name: child_item_cd
+        description: "Component item code."
+      - name: parent_site_cd
+        description: "Site where the parent is produced."
+      - name: site_cd
+        description: "Site where the component is consumed / sourced."
+      - name: site_country_cd
+        description: "Country of site_cd."
+      - name: bom_level
+        description: "Depth in the BOM tree (1 = direct component of the finished good)."
+      - name: has_child
+        description: "True when the component itself has a sub-BOM."
+      - name: is_commercial_demand
+        description: "True for commercial demand of the finished good."
+      - name: is_emerging_market
+        description: "True when the demand country is an emerging (GEM) market."
+      - name: item_exclusion_reason
+        description: "Item exclusion reason; null when not excluded."
+      - name: item_country_exclusion_reason
+        description: "Item/country exclusion reason; null when not excluded."
+      - name: is_critical_path
+        description: "True when the component is on the supply critical path."
+      - name: is_primary
+        description: "True for the primary BOM line."
+      - name: procurement_type
+        description: "Make or Buy."
+      - name: bom_product_type
+        description: "BOM type."
+      - name: source_system_cd
+        description: "Source system of the BOM."
+      - name: rr_uom_cd
+        description: "Unit of measure of the component quantities."
+      - name: root_demand_qty
+        description: "Finished-good demand quantity (equals slv_e2e__demand.quantity)."
+      - name: quantity_per
+        description: "Component quantity per one unit of the parent."
+      - name: extended_quantity_per
+        description: "Component quantity per one unit of the finished good."
+      - name: component_demand_qty
+        description: "Dependent component demand = root_demand_qty * extended_quantity_per."
+      - name: avg_purchase_price_usd
+        description: "Average purchase price per component unit, USD."
+      - name: component_spend_usd
+        description: "Derived: component_demand_qty * avg_purchase_price_usd."

@@ -19,13 +19,40 @@ models:
   demo:
     # każdy model widoczny w space "demo" w folderze takim jak w dbt (macros/publish_to_space.sql)
     +post-hook: "{{ publish_to_space() }}"
+    # data ownership / governance metadata, inherited by every model (merged with layer-level +meta)
+    +meta:
+      data_domain: supply_chain
+      data_product: gsc_e2e
+      source_system: "Oracle GSC_POWERBI (via Dremio source 'oracle')"
+      business_owner: "TBD - Global Supply Chain, E2E Planning lead"
+      data_steward: "TBD - GSC master data steward"
+      technical_owner: "TBD - Data Engineering team"
+      classification: internal
+      contains_pii: false
     # warstwa bronze: widoki 1:1 na źródłach, space "demo", folder "bronze.<źródło>" (np. demo.bronze.gsc_powerbi)
     bronze:
       +materialized: view
+      +meta:
+        layer: bronze
+        refresh: "live view - reads Oracle at query time"
     # widoki w Dremio: space "demo", folder "staging"
     staging:
       +materialized: view
       +schema: staging
+    # warstwa silver: oczyszczone i otypowane widoki, space "demo", folder "silver.<domena>" (np. demo.silver.e2e)
+    silver:
+      +materialized: view
+      +meta:
+        layer: silver
+        refresh: "live view - reads Oracle through bronze at query time"
+    # warstwa gold: tabele Iceberg w nessie.demo + widok w space demo, folder "gold.<domena>" (publish_to_space)
+    gold:
+      +materialized: table
+      +twin_strategy: allow
+      +meta:
+        layer: gold
+        refresh: "Iceberg snapshot - refreshed on each dbt build"
+        intended_consumers: "Power BI E2E supply chain reports, planners, procurement"
     # tabele Iceberg zapisywane przez Dremio do: nessie.demo kkk
     marts:
       +materialized: table

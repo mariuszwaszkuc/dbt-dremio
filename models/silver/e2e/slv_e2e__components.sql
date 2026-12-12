@@ -1,0 +1,33 @@
+-- Komponenty BOM (surowce RM, półprodukty WI, części SP).
+-- Źródło kanoniczne: D_E2E_BOM_ITEMS (D_E2E_RAW_MArial i GSC_RR_D_E2E_BOM_ITEMS to identyczne kopie).
+select
+    trim(ITEM_CD)               as item_cd,
+    trim(ITEM_DESCR)            as item_descr,
+    trim(CLEAN_ITEM_DESCR)      as clean_item_descr,
+    trim(STANDARD_ITEM_DESCR)   as standard_item_descr,
+    trim(GROUP_ITEM_DESCR)      as group_item_descr,
+    PIUOM_CD                    as uom_cd,
+    MTRL_CLASS_LVL1_CD          as material_class_cd,
+    OPRG_GRP2_LVL2_CD           as operating_group_cd,
+    OPRG_GRP2_DESCR             as operating_group_name,
+    PLNT_OPLAN_DESCR            as planning_area_name,
+    CORP_DATA_OWNR_CD           as data_owner_cd,
+    SPLR_CD                     as primary_supplier_cd,
+    SPLR_NAME                   as primary_supplier_name,
+    XLVL2_CD                    as prod_hier_lvl2_cd,
+    XLVL2_DESCR                 as prod_hier_lvl2_descr,
+    XLVL3_CD                    as prod_hier_lvl3_cd,
+    XLVL3_DESCR                 as prod_hier_lvl3_descr,
+    XLVL4_CD                    as prod_hier_lvl4_cd,
+    XLVL4_DESCR                 as prod_hier_lvl4_descr,
+    XLVL5_CD                    as prod_hier_lvl5_cd,
+    XLVL5_DESCR                 as prod_hier_lvl5_descr,
+    XLVL6_CD                    as prod_hier_lvl6_cd,
+    XLVL6_DESCR                 as prod_hier_lvl6_descr,
+    XLVL7_CD                    as prod_hier_lvl7_cd,
+    XLVL7_DESCR                 as prod_hier_lvl7_descr,
+    GLBL_GBU_DESCR              as global_gbu_descr,
+    GLBL_SBU_DESCR              as global_sbu_descr,
+    GLBL_SUB_SBU_DESCR          as global_sub_sbu_descr,
+    GLBL_DIV_DESCR              as global_division_descr
+from {{ ref('brz_gsc_powerbi__d_e2e_bom_items') }}

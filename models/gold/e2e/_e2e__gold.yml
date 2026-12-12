@@ -1,0 +1,353 @@
+version: 2
+
+# Gold layer - GSC E2E supply chain.
+# Star schema for Power BI (dimensions + facts) plus a supply-risk exposure report.
+# Materialised as Iceberg tables in nessie.demo and published as views in space demo.gold.e2e.
+# Ownership defaults are set in dbt_project.yml (+meta) and inherited by every model below.
+
+models:
+  # ============================== dimensions ==============================
+  - name: dim_e2e_item
+    description: >
+      Item dimension combining finished goods (item_role = finished_good) and BOM components
+      (item_role = component). Use it for both fct_e2e_demand.item_cd and
+      fct_e2e_component_demand.root_item_cd / child_item_cd.
+    config:
+      meta:
+        model_type: dimension
+        grain: "one row per item_cd"
+        primary_key: item_cd
+        upstream: ["slv_e2e__fg_items", "slv_e2e__components"]
+    columns:
+      - name: item_cd
+        description: "Item (material) code. Primary key."
+        data_tests: [unique, not_null]
+      - name: item_descr
+        description: "Item description."
+      - name: item_role
+        description: "finished_good or component."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['finished_good', 'component']
+      - name: material_class_cd
+        description: "Material class: FG, RM, WI or SP."
+      - name: uom_cd
+        description: "Base unit of measure."
+      - name: plant_cd
+        description: "Producing plant code (finished goods only)."
+      - name: plant_name
+        description: "Producing plant name (finished goods only)."
+      - name: data_owner_cd
+        description: "Corporate data owner code - business unit that owns the item record."
+      - name: primary_supplier_cd
+        description: "Primary supplier code (components only)."
+      - name: primary_supplier_name
+        description: "Primary supplier name (components only)."
+      - name: prod_hier_lvl2_cd
+        description: "Product hierarchy level 2 code."
+      - name: prod_hier_lvl2_descr
+        description: "Product hierarchy level 2 description."
+      - name: prod_hier_lvl3_cd
+        description: "Product hierarchy level 3 code."
+      - name: prod_hier_lvl3_descr
+        description: "Product hierarchy level 3 description."
+      - name: prod_hier_lvl4_cd
+        description: "Product hierarchy level 4 code."
+      - name: prod_hier_lvl4_descr
+        description: "Product hierarchy level 4 description."
+      - name: prod_hier_lvl5_cd
+        description: "Product hierarchy level 5 code."
+      - name: prod_hier_lvl5_descr
+        description: "Product hierarchy level 5 description."
+      - name: prod_hier_lvl6_cd
+        description: "Product hierarchy level 6 code."
+      - name: prod_hier_lvl6_descr
+        description: "Product hierarchy level 6 description."
+      - name: prod_hier_lvl7_cd
+        description: "Product hierarchy level 7 code (top level)."
+      - name: prod_hier_lvl7_descr
+        description: "Product hierarchy level 7 description."
+      - name: global_gbu_descr
+        description: "Global Business Unit."
+      - name: global_sbu_descr
+        description: "Strategic Business Unit."
+      - name: global_sub_sbu_descr
+        description: "Sub-Strategic Business Unit."
+      - name: global_division_descr
+        description: "Global division."
+
+  - name: dim_e2e_country
+    description: "Demand country dimension with commercial geography (country -> cluster -> region -> area)."
+    config:
+      meta:
+        model_type: dimension
+        grain: "one row per country_cd"
+        primary_key: country_cd
+        upstream: ["slv_e2e__countries"]
+    columns:
+      - name: country_cd
+        description: "ISO 3166-1 alpha-2 country code. Primary key."
+        data_tests: [unique, not_null]
+      - name: country_name
+        description: "Country name."
+      - name: cluster_cd
+        description: "Commercial cluster code."
+      - name: cluster_name
+        description: "Commercial cluster name."
+      - name: region_cd
+        description: "Region code."
+      - name: region_name
+        description: "Region name."
+      - name: area_cd
+        description: "Area code (top level)."
+      - name: area_name
+        description: "Area name."
+
+  - name: dim_e2e_site
+    description: >
+      Manufacturing site dimension derived from the BOM: site code, numeric plant code and country.
+      Sites that also produce finished goods are flagged with is_fg_plant.
+    config:
+      meta:
+        model_type: dimension
+        grain: "one row per site_cd"
+        primary_key: site_cd
+        upstream: ["slv_e2e__bom", "slv_e2e__bom_demand", "slv_e2e__fg_items"]
+    columns:
+      - name: site_cd
+        description: "Site code, e.g. DE_P_HALLE. Primary key."
+        data_tests: [unique, not_null]
+      - name: plant_cd
+        description: "Numeric plant code, e.g. 4001."
+      - name: site_country_cd
+        description: "Country of the site (ISO alpha-2)."
+      - name: plant_name
+        description: "Plant name (only for sites producing finished goods)."
+      - name: is_fg_plant
+        description: "True when the site produces finished goods."
+
+  # ================================ facts =================================
+  - name: fct_e2e_demand
+    description: >
+      Finished-good demand fact (forecast + orders), denormalised with key product and geography
+      attributes for reporting. Filter on is_latest_publication for the current plan.
+    config:
+      meta:
+        model_type: fact
+        grain: "one row per demand_key"
+        primary_key: demand_key
+        upstream: ["slv_e2e__demand", "slv_e2e__fg_items", "slv_e2e__countries"]
+        key_metrics: ["quantity", "sales_value_usd"]
+    columns:
+      - name: demand_key
+        description: "Demand record key. Primary key."
+        data_tests: [unique, not_null]
+      - name: publication_period_dt
+        description: "Plan publication period (snapshot month)."
+      - name: is_latest_publication
+        description: "True for rows of the most recent plan publication."
+      - name: demand_year
+        description: "Calendar year the demand is for."
+      - name: measure
+        description: "forecast or order."
+      - name: item_cd
+        description: "Finished-good item code (FK to dim_e2e_item)."
+      - name: item_descr
+        description: "Finished-good description."
+      - name: plant_cd
+        description: "Producing plant code."
+      - name: prod_hier_lvl2_descr
+        description: "Product hierarchy level 2 description."
+      - name: prod_hier_lvl3_descr
+        description: "Product hierarchy level 3 description."
+      - name: global_division_descr
+        description: "Global division."
+      - name: country_cd
+        description: "Demand country code (FK to dim_e2e_country)."
+      - name: country_name
+        description: "Demand country name."
+      - name: region_cd
+        description: "Region code of the demand country."
+      - name: area_cd
+        description: "Area code of the demand country."
+      - name: is_commercial_demand
+        description: "True for commercial demand."
+      - name: is_emerging_market
+        description: "True for emerging (GEM) markets."
+      - name: item_exclusion_reason
+        description: "Item exclusion reason; null when not excluded."
+      - name: item_country_exclusion_reason
+        description: "Item/country exclusion reason; null when not excluded."
+      - name: data_owner_cd
+        description: "Corporate data owner code - business unit that owns the demand record."
+      - name: quantity
+        description: "Demand quantity (forecast or order, depending on measure)."
+      - name: forecast_qty
+        description: "Forecast quantity."
+      - name: order_qty
+        description: "Sales order quantity."
+      - name: shipped_qty
+        description: "Shipped quantity."
+      - name: avg_sales_price_usd
+        description: "Average selling price per unit, USD."
+      - name: sales_value_usd
+        description: "quantity * avg_sales_price_usd."
+
+  - name: fct_e2e_component_demand
+    description: >
+      Dependent component demand fact: finished-good demand exploded through the BOM, enriched with
+      component attributes, purchase spend and the approved suppliers at the consuming site.
+    config:
+      meta:
+        model_type: fact
+        grain: "one row per demand_key x root x parent x child item-site key"
+        upstream: ["slv_e2e__bom_demand", "slv_e2e__demand", "slv_e2e__components", "slv_e2e__component_suppliers"]
+        key_metrics: ["component_demand_qty", "component_spend_usd"]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "demand_key || '#' || root_item_site_key || '#' || parent_item_site_key || '#' || child_item_site_key"
+    columns:
+      - name: demand_key
+        description: "Finished-good demand record (FK to fct_e2e_demand)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_e2e_demand')
+                field: demand_key
+      - name: root_item_site_key
+        description: "Finished good at its producing site, '<item_cd>|<site_cd>'."
+      - name: parent_item_site_key
+        description: "Direct BOM parent, '<item_cd>|<site_cd>'."
+      - name: child_item_site_key
+        description: "Component, '<item_cd>|<plant_cd>'."
+      - name: publication_period_dt
+        description: "Plan publication period (snapshot month)."
+      - name: is_latest_publication
+        description: "True for rows of the most recent plan publication."
+      - name: demand_year
+        description: "Calendar year the demand is for."
+      - name: measure
+        description: "forecast or order (measure of the originating finished-good demand)."
+      - name: country_cd
+        description: "Demand country of the finished good (FK to dim_e2e_country)."
+      - name: root_item_cd
+        description: "Finished-good item code (FK to dim_e2e_item)."
+      - name: parent_item_cd
+        description: "Parent item code."
+      - name: child_item_cd
+        description: "Component item code (FK to dim_e2e_item)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_e2e_item')
+                field: item_cd
+      - name: child_item_descr
+        description: "Component description."
+      - name: child_material_class_cd
+        description: "Component material class: RM, WI or SP."
+      - name: parent_site_cd
+        description: "Site where the parent is produced."
+      - name: site_cd
+        description: "Site where the component is consumed / sourced (FK to dim_e2e_site)."
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_e2e_site')
+                field: site_cd
+      - name: site_country_cd
+        description: "Country of site_cd."
+      - name: bom_level
+        description: "Depth in the BOM tree (1 = direct component)."
+      - name: procurement_type
+        description: "Make or Buy."
+      - name: is_critical_path
+        description: "True when the component is on the supply critical path."
+      - name: is_primary
+        description: "True for the primary BOM line."
+      - name: is_commercial_demand
+        description: "True for commercial finished-good demand."
+      - name: is_emerging_market
+        description: "True when the demand country is an emerging (GEM) market."
+      - name: supplier_standard_name
+        description: "Harmonised parent supplier name of the component at the site."
+      - name: supplier_count
+        description: "Number of approved suppliers of the component at the site; null when no supplier record exists."
+      - name: is_single_source
+        description: "True when the component has exactly one supplier at the site."
+      - name: supplier_cd_list
+        description: "'; '-separated supplier codes."
+      - name: supplier_country_list
+        description: "'; '-separated supplier countries."
+      - name: rr_uom_cd
+        description: "Unit of measure of the component quantities."
+      - name: root_demand_qty
+        description: "Finished-good demand quantity."
+      - name: quantity_per
+        description: "Component quantity per one unit of the parent."
+      - name: extended_quantity_per
+        description: "Component quantity per one unit of the finished good."
+      - name: component_demand_qty
+        description: "Dependent component demand = root_demand_qty * extended_quantity_per."
+      - name: avg_purchase_price_usd
+        description: "Average purchase price per component unit, USD."
+      - name: component_spend_usd
+        description: "component_demand_qty * avg_purchase_price_usd."
+
+  # ================================ reports ===============================
+  - name: rpt_e2e_component_exposure
+    description: >
+      Supply-risk exposure per plan publication, demand year, component and site: forecast and order
+      component quantities, purchase spend, number of finished goods depending on the component and
+      their sales value, plus single-source / critical-path / high-risk flags.
+      Typical question: "which single-source critical components put the most revenue at risk?"
+    config:
+      meta:
+        model_type: report
+        grain: "one row per publication_period_dt x demand_year x child_item_cd x site_cd"
+        upstream: ["fct_e2e_component_demand", "slv_e2e__demand"]
+        key_metrics: ["component_spend_usd", "dependent_fg_sales_value_usd"]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "cast(publication_period_dt as varchar) || '#' || cast(demand_year as varchar) || '#' || child_item_cd || '#' || site_cd"
+    columns:
+      - name: publication_period_dt
+        description: "Plan publication period (snapshot month)."
+      - name: is_latest_publication
+        description: "True for rows of the most recent plan publication."
+      - name: demand_year
+        description: "Calendar year the demand is for."
+      - name: child_item_cd
+        description: "Component item code (FK to dim_e2e_item)."
+      - name: site_cd
+        description: "Site where the component is consumed (FK to dim_e2e_site)."
+      - name: child_item_descr
+        description: "Component description."
+      - name: child_material_class_cd
+        description: "Component material class: RM, WI or SP."
+      - name: site_country_cd
+        description: "Country of the site."
+      - name: supplier_standard_name
+        description: "Harmonised parent supplier name."
+      - name: supplier_count
+        description: "Number of approved suppliers at the site."
+      - name: is_single_source
+        description: "True when the component has exactly one supplier at the site."
+      - name: is_critical_path
+        description: "True when the component is on the critical path of at least one finished good."
+      - name: forecast_component_qty
+        description: "Component demand driven by finished-good forecast."
+      - name: order_component_qty
+        description: "Component demand driven by finished-good sales orders."
+      - name: total_component_qty
+        description: "forecast_component_qty + order_component_qty."
+      - name: component_spend_usd
+        description: "Purchase spend on the component, USD."
+      - name: dependent_fg_count
+        description: "Number of distinct finished goods whose BOM uses the component at the site."
+      - name: dependent_fg_sales_value_usd
+        description: "Sales value of the dependent finished goods, USD (each demand record counted once)."
+      - name: is_high_risk
+        description: "True when the component is both single-source and on the critical path."
